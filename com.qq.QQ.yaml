@@ -106,6 +106,16 @@ modules:
         commands:
           - bsdtar --to-stdout -xf qq.deb data.* | bsdtar -xf -
           - mv opt/QQ .
+          
+          - |
+            VIPS_SOURCE="/app/lib/libvips-cpp.so.42"
+            VIPS_TARGET="QQ/resources/app/sharp-lib/libvips-cpp.so.42"
+
+            if [ -f "$VIPS_SOURCE" ]; then
+              test -f "$VIPS_TARGET"
+              install -m755 "$VIPS_SOURCE" "$VIPS_TARGET"
+            fi
+            
           - rm -rf qq.deb usr opt data.*
         dest-filename: apply_extra
 
@@ -132,14 +142,31 @@ modules:
           url: https://docs.qq.com/doc/DVXNoRlpKaWhEY015
           pattern: (https://qqdl\.gtimg\.cn/qqfile/QQNT/[^/]+/beta/[^/]+/linuxqq_([^_]+)_amd64\.deb)
           is-main-source: true
+  
+  - name: libvips-x86-64-v1
+    buildsystem: meson
+    builddir: true
+    only-arches:
+      - x86_64
 
-      - type: extra-data
-        filename: qq.deb
-        only-arches: [aarch64]
-        url: https://qqdl.gtimg.cn/qqfile/QQNT/9.9.39/beta/0e69ce66/linuxqq_3.2.38-56224_arm64.deb
-        sha256: ac7ced31381a560298bd3c8895c18c4bce0c26748892137816fdd69ee11010f2
-        size: 213965904
-        x-checker-data:
-          type: html
-          url: https://docs.qq.com/doc/DVXNoRlpKaWhEY015
-          pattern: (https://qqdl\.gtimg\.cn/qqfile/QQNT/[^/]+/beta/[^/]+/linuxqq_([^_]+)_arm64\.deb)
+    build-options:
+      cflags: "-O2 -march=x86-64 -mtune=generic"
+      cflags-override: true
+      cxxflags: "-O2 -march=x86-64 -mtune=generic"
+      cxxflags-override: true
+
+    config-opts:
+      - --prefix=/app
+      - --libdir=lib
+      - --default-library=static
+      - -Db_staticpic=true
+      - -Dintrospection=false
+      - -Djpeg-xl=disabled
+
+    sources:
+      - type: git
+        url: https://github.com/libvips/libvips.git
+        tag: v8.13.3
+    
+      - type: patch
+        path: patches/libvips-glib-compat.patch

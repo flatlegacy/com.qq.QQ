@@ -1,0 +1,11 @@
+diff --git a/libvips/include/vips/memory.h b/libvips/include/vips/memory.h
+--- a/libvips/include/vips/memory.h
++++ b/libvips/include/vips/memory.h
+@@ -36,7 +36,7 @@
+ #define VIPS_FREEF( F, S ) G_STMT_START { \
+         if( S ) { \
+-                (void) F( (S) ); \
++                (void) (F( (S) )); \
+                 (S) = 0; \
+         } \
+ } G_STMT_END
