@@ -150,9 +150,9 @@ modules:
       - x86_64
 
     build-options:
-      cflags: "-O2 -march=x86-64 -mtune=generic"
+      cflags: "-O2 -march=x86-64 -mtune=generic -mno-sse4.1 -mno-sse4.2 -mno-avx -mno-avx2"
       cflags-override: true
-      cxxflags: "-O2 -march=x86-64 -mtune=generic"
+      cxxflags: "-O2 -march=x86-64 -mtune=generic -mno-sse4.1 -mno-sse4.2 -mno-avx -mno-avx2"
       cxxflags-override: true
 
     config-opts:
